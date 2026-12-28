@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 export default function NotFound() {
   return (
     <>
-      <title>העמוד לא נמצא</title>
+      <title>404 - מדריך טיולים</title>
 
       <Container sx={{ textAlign: 'center', mt: 8 }}>
         <Typography variant="h3" gutterBottom>

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 export default function Home() {
   return (
     <>
-      <title>מדריך הטיולים שלי</title>
+      <title>מדריך טיולים</title>
 
       <Container sx={{ textAlign: 'center', mt: 8 }}>
         <Box>

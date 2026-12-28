@@ -18,10 +18,16 @@ export default function Sites() {
   const [sites, setSites] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
 
   const q = searchParams.get('q') ?? ''
+  const [searchText, setSearchText] = useState(q)
+
+  useEffect(() => {
+    setSearchText(q)
+  }, [q])
 
   useEffect(() => {
     axios
@@ -42,12 +48,14 @@ export default function Sites() {
   )
 
   function handleSearch(event) {
-    const value = event.target.value
+    event.preventDefault()
+
+    const value = searchText.trim()
 
     if (value) {
-      setSearchParams({ q: value }, { replace: true })
+      setSearchParams({ q: value })
     } else {
-      setSearchParams({}, { replace: true })
+      setSearchParams({})
     }
   }
 
@@ -61,37 +69,54 @@ export default function Sites() {
   }
 
   if (loading) {
-    return <CircularProgress />
+    return (
+      <>
+        <title>כל האתרים - מדריך טיולים</title>
+        <Container sx={{ mt: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
+          <CircularProgress />
+          <Typography>טוען...</Typography>
+        </Container>
+      </>
+    )
   }
 
   if (error) {
-    return <Alert severity="error">הטעינה נכשלה</Alert>
+    return (
+      <>
+        <title>כל האתרים - מדריך טיולים</title>
+        <Container sx={{ mt: 4 }}>
+          <Alert severity="error">הטעינה נכשלה</Alert>
+        </Container>
+      </>
+    )
   }
 
   return (
     <>
-      <title>רשימת אתרי טיולים</title>
+      <title>כל האתרים - מדריך טיולים</title>
 
       <Container>
         <Typography variant="h4" sx={{ my: 3 }}>
           אתרי טיולים
         </Typography>
 
-        <Button
-          variant="contained"
-          onClick={goToRandomSite}
-          sx={{ mb: 3 }}
-        >
+        <Button variant="contained" onClick={goToRandomSite} sx={{ mb: 3 }}>
           אתר אקראי
         </Button>
 
-        <TextField
-          fullWidth
-          label="חיפוש אתר לפי שם"
-          value={q}
-          onChange={handleSearch}
-          sx={{ mb: 3 }}
-        />
+        <form onSubmit={handleSearch}>
+          <TextField
+            fullWidth
+            label="חיפוש אתר לפי שם"
+            value={searchText}
+            onChange={(event) => setSearchText(event.target.value)}
+            sx={{ mb: 2 }}
+          />
+
+          <Button type="submit" variant="contained" sx={{ mb: 3 }}>
+            חיפוש
+          </Button>
+        </form>
 
         {filteredSites.length === 0 ? (
           <Alert severity="info">לא נמצאו אתרים</Alert>
@@ -100,10 +125,7 @@ export default function Sites() {
             {filteredSites.map((site) => (
               <ListItem key={site.id} disablePadding>
                 <ListItemButton component={Link} to={`/sites/${site.id}`}>
-                  <ListItemText
-                    primary={site.name}
-                    secondary={site.area}
-                  />
+                  <ListItemText primary={site.name} secondary={site.area} />
                 </ListItemButton>
               </ListItem>
             ))}

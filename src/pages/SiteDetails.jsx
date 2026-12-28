@@ -8,6 +8,8 @@ import {
   CircularProgress,
   Alert,
   Chip,
+  Card,
+  CardContent,
 } from '@mui/material'
 
 export default function SiteDetails() {
@@ -16,14 +18,14 @@ export default function SiteDetails() {
 
   const [site, setSite] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
   const [notFound, setNotFound] = useState(false)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     setLoading(true)
-    setError(false)
-    setNotFound(false)
     setSite(null)
+    setNotFound(false)
+    setError(false)
 
     axios
       .get(`https://adi-teacher-api.onrender.com/sites/${id}`)
@@ -43,42 +45,68 @@ export default function SiteDetails() {
   }, [id])
 
   if (loading) {
-    return <CircularProgress />
+    return (
+      <>
+        <title>טוען... - מדריך טיולים</title>
+        <Container sx={{ mt: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
+          <CircularProgress />
+          <Typography>טוען...</Typography>
+        </Container>
+      </>
+    )
   }
 
   if (notFound) {
     return (
-      <Container sx={{ mt: 4 }}>
-        <Alert severity="warning">האתר לא נמצא</Alert>
-        <Button component={Link} to="/sites" sx={{ mt: 2 }}>
-          חזרה לרשימת האתרים
-        </Button>
-      </Container>
+      <>
+        <title>האתר לא נמצא - מדריך טיולים</title>
+        <Container sx={{ mt: 4 }}>
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            האתר לא נמצא
+          </Alert>
+          <Button component={Link} to="/sites" variant="contained">
+            חזרה לרשימת האתרים
+          </Button>
+        </Container>
+      </>
     )
   }
 
   if (error) {
-    return <Alert severity="error">הטעינה נכשלה</Alert>
+    return (
+      <>
+        <title>שגיאה בטעינת האתר - מדריך טיולים</title>
+        <Container sx={{ mt: 4 }}>
+          <Alert severity="error">הטעינה נכשלה</Alert>
+        </Container>
+      </>
+    )
   }
+
+  if (!site) return null
 
   return (
     <>
-      <title>{site.name}</title>
+      <title>{site.name} - מדריך טיולים</title>
 
       <Container sx={{ mt: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          {site.name}
-        </Typography>
+        <Card>
+          <CardContent>
+            <Typography variant="h4" gutterBottom>
+              {site.name}
+            </Typography>
 
-        <Chip label={site.area} sx={{ mb: 2 }} />
+            <Chip label={site.area} color="primary" sx={{ mb: 2 }} />
 
-        <Typography variant="body1" paragraph>
-          {site.description}
-        </Typography>
+            <Typography variant="body1" sx={{ mb: 3 }}>
+              {site.description}
+            </Typography>
 
-        <Button variant="contained" onClick={() => navigate(-1)}>
-          חזרה
-        </Button>
+            <Button variant="contained" onClick={() => navigate(-1)}>
+              חזרה
+            </Button>
+          </CardContent>
+        </Card>
       </Container>
     </>
   )
